@@ -790,6 +790,14 @@ namespace CoreTests
             Check("가져온 주기는 미완료 (체크 기록 없음)", !recv.Completions.Keys.Any(k => k.StartsWith(rHsr.Tasks[0].Id.ToString())) && !ResetCalculator.IsDone(rHsr.Tasks[0], rHsr, null, later));
             Eq("주기 다시 가져오면 이미 있음", ImportState.Duplicate, ShareCodec.State(ShareCodec.Items(pkgC)[0], rHsr, recv, later));
 
+            Console.WriteLine("[남은 일수로 이벤트 마감일]");
+            var dg = new Game { Name = "로아", ResetTime = "06:00" };
+            Eq("오후에 36일 남음 → 오늘 + 36", new DateTime(2027, 1, 31), ResetCalculator.EventEndFromDaysLeft(dg, D(2026, 12, 26, 20), 36));
+            Eq("초기화 전(새벽 3시)엔 게임상 어제 기준", new DateTime(2027, 1, 30), ResetCalculator.EventEndFromDaysLeft(dg, D(2026, 12, 27, 3), 36));
+            var dev = new EventQuest { GameId = dg.Id, EndDate = ResetCalculator.EventEndFromDaysLeft(dg, D(2026, 12, 26, 20), 36) };
+            Eq("위젯에는 D-36", 36, ResetCalculator.EventDaysLeft(dev, dg, D(2026, 12, 26, 20)));
+            Eq("0일 남음 = 오늘이 마지막 날", new DateTime(2026, 12, 26), ResetCalculator.EventEndFromDaysLeft(dg, D(2026, 12, 26, 20), 0));
+
             Console.WriteLine("[처음 실행 안내]");
             Check("새로 설치 → 안내 한 번", DefaultData.Create().WelcomeShown == false);
             var wdir = Path.Combine(Path.GetTempPath(), "gh-welcome-" + Guid.NewGuid());

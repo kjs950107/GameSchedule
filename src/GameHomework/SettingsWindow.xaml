@@ -238,9 +238,15 @@
                         </WrapPanel>
                         <WrapPanel>
                             <TextBlock Style="{StaticResource FieldLabel}" Text="게임"/>
-                            <ComboBox x:Name="CmbEventGame" Width="190" Margin="0,0,16,0"/>
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="마감일"/>
-                            <DatePicker x:Name="DpEventEnd" Width="130" Margin="0,0,16,0"/>
+                            <ComboBox x:Name="CmbEventGame" Width="190" Margin="0,0,16,0" SelectionChanged="CmbEventGame_SelectionChanged"/>
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="남은 기간"/>
+                            <TextBox x:Name="TxtEventDays" Width="46" Padding="3" TextAlignment="Right"
+                                     ToolTip="게임에 '36일 남음'이라고 나오면 36을 적으면 마감일이 자동으로 정해져요"
+                                     TextChanged="TxtEventDays_TextChanged" PreviewTextInput="DigitsOnly_PreviewTextInput"
+                                     KeyDown="TxtEventName_KeyDown"/>
+                            <TextBlock Text="일" VerticalAlignment="Center" Margin="4,0,12,0"/>
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="= 마감일"/>
+                            <DatePicker x:Name="DpEventEnd" Width="130" Margin="0,0,16,0" SelectedDateChanged="DpEventEnd_SelectedDateChanged"/>
                             <TextBlock Style="{StaticResource FieldLabel}" Text="이름 (선택)"/>
                             <TextBox x:Name="TxtEventName" Width="170" Padding="3" Margin="0,0,10,0" KeyDown="TxtEventName_KeyDown"/>
                             <Button Content="등록" Padding="16,3" Click="AddEvent_Click"/>
@@ -255,7 +261,7 @@
                             <Button Content="+42일" Click="QuickDate_Click" Tag="42"/>
                         </WrapPanel>
                         <TextBlock x:Name="TxtEventHint" Style="{StaticResource Hint}" Margin="0,8,0,0"
-                                   Text="마감일 당일(게임 초기화 시각 기준)까지 표시, 7일 이하로 남으면 빨간 테두리. 끝나면 완료한 건 자동 삭제, 못 한 건 [놓침]으로 남아서 확인 후 삭제합니다. (모바일 게임만)"/>
+                                   Text="남은 기간에 게임에 나온 일수(예: 36일 남음 → 36)를 적으면 마감일이 자동으로 정해져요. 마감일 당일(게임 초기화 시각 기준)까지 표시, 7일 이하로 남으면 빨간 테두리. 끝나면 완료한 건 자동 삭제, 못 한 건 [놓침]으로 남아서 확인 후 삭제합니다. (모바일 게임만)"/>
                     </StackPanel>
                 </GroupBox>
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6,0,0">

@@ -280,6 +280,13 @@ namespace GameHomework.Core
             (ev.EndDate.Date - GameDate(now, game.GetResetTimeOfDay())).Days;
 
         /// <summary>
+        /// "N일 남음" → 마감일. 게임에 "36일 남음"이라고 나오면 위젯에 D-36으로 보이는 날짜
+        /// (오늘 = 게임 기준 날짜, 초기화 시각 전이면 전날).
+        /// </summary>
+        public static DateTime EventEndFromDaysLeft(Game game, DateTime now, int daysLeft) =>
+            GameDate(now, game.GetResetTimeOfDay()).AddDays(Math.Max(0, daysLeft));
+
+        /// <summary>
         /// 위젯에 표시할지.
         /// 기한 이벤트: 마감일(게임 기준 날짜)까지 (완료해도 흐리게 남음).
         /// 무기한 목표: 완료 전까지, 완료하면 그 게임의 다음 초기화 전까지만.

@@ -818,10 +818,11 @@ namespace GameHomework
         {
             bool goal = IsGoalMode;
             DpEventEnd.IsEnabled = !goal;
+            TxtEventDays.IsEnabled = !goal;
             PnlQuickDates.IsEnabled = !goal;
             TxtEventHint.Text = goal
                 ? "무기한 목표는 기한 없이 계속 표시되고, 완료 체크하면 그 게임의 다음 초기화 시각에 자동으로 삭제됩니다. 모든 게임에 등록할 수 있어요."
-                : "마감일 당일(게임 초기화 시각 기준)까지 표시, 7일 이하로 남으면 빨간 테두리. 끝나면 완료한 건 자동 삭제, 못 한 건 [놓침]으로 남아서 확인 후 삭제합니다. (모바일 게임만)";
+                : "남은 기간에 게임에 나온 일수(예: 36일 남음 → 36)를 적으면 마감일이 자동으로 정해져요. 마감일 당일(게임 초기화 시각 기준)까지 표시, 7일 이하로 남으면 빨간 테두리. 끝나면 완료한 건 자동 삭제, 못 한 건 [놓침]으로 남아서 확인 후 삭제합니다. (모바일 게임만)";
         }
 
         /// <summary>기한 이벤트 → 모바일 게임만, 무기한 목표 → 모든 게임</summary>
@@ -925,8 +926,46 @@ namespace GameHomework
         private void QuickDate_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button { Tag: string s } && int.TryParse(s, out int days))
-                DpEventEnd.SelectedDate = DateTime.Today.AddDays(days);
+                TxtEventDays.Text = days.ToString(); // → 마감일도 같이 바뀜
         }
+
+        // ---------- 남은 기간(일) ↔ 마감일 ----------
+
+        /// <summary>남은 일수 칸과 마감일 칸이 서로를 바꾸는 중 (무한 반복 방지)</summary>
+        private bool _syncingEventDays;
+
+        /// <summary>"오늘" = 고른 게임의 게임 기준 날짜 (초기화 시각 전이면 전날)</summary>
+        private DateTime EventBaseDate() =>
+            (CmbEventGame.SelectedItem as ComboBoxItem)?.Tag is Game g
+                ? ResetCalculator.GameDate(DateTime.Now, g.GetResetTimeOfDay())
+                : DateTime.Today;
+
+        /// <summary>남은 일수를 적으면 → 마감일 자동</summary>
+        private void TxtEventDays_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_syncingEventDays || DpEventEnd == null || TxtEventDays == null) return;
+            if (!int.TryParse(TxtEventDays.Text.Trim(), out int days) || days < 0 || days > 3650) return;
+            _syncingEventDays = true;
+            DpEventEnd.SelectedDate = EventBaseDate().AddDays(days);
+            _syncingEventDays = false;
+        }
+
+        /// <summary>마감일을 직접 고르면 → 남은 일수 표시</summary>
+        private void DpEventEnd_SelectedDateChanged(object? sender, SelectionChangedEventArgs e)
+        {
+            if (_syncingEventDays || TxtEventDays == null) return;
+            _syncingEventDays = true;
+            int left = DpEventEnd.SelectedDate is DateTime end ? (end.Date - EventBaseDate()).Days : -1;
+            TxtEventDays.Text = left >= 0 ? left.ToString() : "";
+            _syncingEventDays = false;
+        }
+
+        /// <summary>게임을 바꾸면 초기화 시각이 다를 수 있으니 남은 일수 기준으로 마감일 다시 계산</summary>
+        private void CmbEventGame_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
+            TxtEventDays_TextChanged(TxtEventDays, null!);
+
+        private void DigitsOnly_PreviewTextInput(object sender, TextCompositionEventArgs e) =>
+            e.Handled = !e.Text.All(char.IsDigit);
 
         private void ToggleEventDone_Click(object sender, RoutedEventArgs e)
         {
