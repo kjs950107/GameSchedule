@@ -793,7 +793,8 @@ namespace CoreTests
             Console.WriteLine("[남은 일수로 이벤트 마감일]");
             var dg = new Game { Name = "로아", ResetTime = "06:00" };
             Eq("오후에 36일 남음 → 오늘 + 36", new DateTime(2027, 1, 31), ResetCalculator.EventEndFromDaysLeft(dg, D(2026, 12, 26, 20), 36));
-            Eq("초기화 전(새벽 3시)엔 게임상 어제 기준", new DateTime(2027, 1, 30), ResetCalculator.EventEndFromDaysLeft(dg, D(2026, 12, 27, 3), 36));
+            Eq("다음 날 새벽 3시(초기화 전)도 아직 12/26 기준 → 같은 1/31", new DateTime(2027, 1, 31), ResetCalculator.EventEndFromDaysLeft(dg, D(2026, 12, 27, 3), 36));
+            Eq("초기화(06:00) 지나면 12/27 기준 → 2/1", new DateTime(2027, 2, 1), ResetCalculator.EventEndFromDaysLeft(dg, D(2026, 12, 27, 7), 36));
             var dev = new EventQuest { GameId = dg.Id, EndDate = ResetCalculator.EventEndFromDaysLeft(dg, D(2026, 12, 26, 20), 36) };
             Eq("위젯에는 D-36", 36, ResetCalculator.EventDaysLeft(dev, dg, D(2026, 12, 26, 20)));
             Eq("0일 남음 = 오늘이 마지막 날", new DateTime(2026, 12, 26), ResetCalculator.EventEndFromDaysLeft(dg, D(2026, 12, 26, 20), 0));
