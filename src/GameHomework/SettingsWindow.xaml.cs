@@ -109,6 +109,41 @@ namespace GameHomework
 
         private void Guide_Click(object sender, RoutedEventArgs e) => App.OpenGuide();
 
+        // ---------- 업데이트 ----------
+
+        private void LoadUpdateControls()
+        {
+            bool was = _loading;
+            _loading = true;
+            TxtCurrentVersion.Text = $"지금 버전 v{App.Version}";
+            CmbUpdateMode.SelectedIndex = AppState.Data.UpdateMode switch
+            {
+                UpdateMode.Notify => 1,
+                UpdateMode.Off => 2,
+                _ => 0
+            };
+            _loading = was;
+        }
+
+        private void CmbUpdateMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_loading || CmbUpdateMode == null) return;
+            AppState.Data.UpdateMode = CmbUpdateMode.SelectedIndex switch
+            {
+                1 => UpdateMode.Notify,
+                2 => UpdateMode.Off,
+                _ => UpdateMode.Auto
+            };
+            Save();
+        }
+
+        private async void CheckUpdate_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button b) b.IsEnabled = false;
+            try { await Updater.CheckNowAsync(this); }
+            finally { if (sender is Button b2) b2.IsEnabled = true; }
+        }
+
         private static bool Confirm(string message) =>
             MessageBox.Show(message, "확인", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
@@ -1435,6 +1470,7 @@ namespace GameHomework
             _loading = false;
             RefreshWidgetChecks();
             LoadThemeControls();
+            LoadUpdateControls();
         }
 
         // ---------- 테마 · 배경 이미지 ----------
@@ -1734,6 +1770,7 @@ namespace GameHomework
             App.MoveWidgetKind(kind, slot, index);
             RefreshWidgetChecks();
             LoadThemeControls();
+            LoadUpdateControls();
         }
 
         private static bool IsSlotShown(int slot) =>
@@ -1745,6 +1782,7 @@ namespace GameHomework
             App.ResetWidgetSlots();
             RefreshWidgetChecks();
             LoadThemeControls();
+            LoadUpdateControls();
         }
 
         private void SldOpacity_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)

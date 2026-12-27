@@ -52,6 +52,7 @@ namespace GameHomework
             _lockItem = new Forms.ToolStripMenuItem("위치 잠금", null, (s, e) => ToggleLock());
             _autoStartItem = new Forms.ToolStripMenuItem("윈도우 시작 시 실행", null, (s, e) => ToggleAutoStart());
             var exitItem = new Forms.ToolStripMenuItem("종료", null, (s, e) => App.ExitApp());
+            var updateItem = new Forms.ToolStripMenuItem("업데이트 확인", null, (s, e) => _ = Updater.CheckNowAsync(null));
 
             var header = new Forms.ToolStripMenuItem($"게임 숙제 관리 v{App.Version}") { Enabled = false };
             menu.Items.Add(header);
@@ -63,6 +64,7 @@ namespace GameHomework
             menu.Items.Add(new Forms.ToolStripSeparator());
             menu.Items.Add(settingsItem);
             menu.Items.Add(new Forms.ToolStripMenuItem("사용법 (웹)", null, (s, e) => App.OpenGuide()));
+            menu.Items.Add(updateItem);
             menu.Items.Add(eventItem);
             menu.Items.Add(cycleItem);
             menu.Items.Add(pickupItem);
@@ -80,6 +82,13 @@ namespace GameHomework
                 ContextMenuStrip = menu,
                 Visible = true
             };
+            _icon.BalloonTipClicked += (s, e) =>
+            {
+                var a = _balloonClick;
+                _balloonClick = null;
+                a?.Invoke();
+            };
+            _icon.BalloonTipClosed += (s, e) => _balloonClick = null;
             _icon.MouseClick += (s, e) =>
             {
                 // 한 번 클릭: 위젯을 잠깐 맨 앞으로 (다른 곳을 클릭하면 다시 바탕화면으로)
@@ -195,6 +204,18 @@ namespace GameHomework
         }
 
         private bool _disposed;
+
+        private Action? _balloonClick;
+
+        /// <summary>말풍선 알림 (누르면 onClick)</summary>
+        public void ShowBalloon(string title, string text, Action? onClick)
+        {
+            _balloonClick = onClick;
+            _icon.BalloonTipTitle = title;
+            _icon.BalloonTipText = text;
+            _icon.BalloonTipIcon = Forms.ToolTipIcon.Info;
+            _icon.ShowBalloonTip(8000);
+        }
 
         public void Dispose()
         {

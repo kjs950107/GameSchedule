@@ -462,6 +462,21 @@
                         <CheckBox x:Name="ChkAutoStart" Content="윈도우 시작 시 자동 실행" Click="ChkAutoStart_Click"/>
                     </StackPanel>
                 </GroupBox>
+                <GroupBox Header="업데이트">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="TxtCurrentVersion" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                            <ComboBox x:Name="CmbUpdateMode" Width="330" Margin="0,0,10,0" SelectionChanged="CmbUpdateMode_SelectionChanged">
+                                <ComboBoxItem Content="자동 — 새 버전이 나오면 받아서 알아서 바꿈"/>
+                                <ComboBoxItem Content="알려만 주기 — 알림을 누르면 업데이트"/>
+                                <ComboBoxItem Content="끄기"/>
+                            </ComboBox>
+                            <Button Content="지금 확인" Click="CheckUpdate_Click"/>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0"
+                                   Text="켜고 30초 뒤, 그 다음엔 6시간마다 GitHub Releases에 새 버전이 있는지 확인해요. 받은 파일은 릴리즈의 SHA-256 해시와 맞을 때만 바꾸고, 끝나면 자동으로 다시 켜져요. 데이터는 그대로예요."/>
+                    </StackPanel>
+                </GroupBox>
                 <GroupBox Header="데이터">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">

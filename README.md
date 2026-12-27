@@ -22,7 +22,7 @@
 - Releases의 exe는 내 PC가 아니라 **GitHub Actions가 이 저장소의 공개 소스로 직접 빌드**한 것입니다. 각 릴리스에 빌드 기록 링크가 있어요.
 - 릴리스에 적힌 **SHA-256** 값과 받은 파일이 같은지 PowerShell에서 확인할 수 있어요: `Get-FileHash GameHomework.exe`
 - 소스를 직접 받아서 빌드해 써도 됩니다 (아래).
-- 인터넷에 접속하지 않고, 데이터는 내 PC(`%AppData%\GameHomework`)에만 저장돼요. 플레이 시간 측정은 실행 중인 프로그램 이름만 확인합니다. '윈도우 시작 시 실행'을 켜면 레지스트리 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`에 등록되고, 끄면 지워져요.
+- 인터넷은 **새 버전 확인(GitHub Releases)에만** 써요 (설정 → 위젯 → 업데이트에서 끌 수 있어요). 데이터는 내 PC(`%AppData%\GameHomework`)에만 저장되고 어디로도 보내지 않아요. 플레이 시간 측정은 실행 중인 프로그램 이름만 확인합니다. '윈도우 시작 시 실행'을 켜면 레지스트리 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`에 등록되고, 끄면 지워져요.
 
 ## 소스로 직접 빌드
 

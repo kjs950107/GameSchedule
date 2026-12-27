@@ -37,6 +37,9 @@ namespace GameHomework.Core
         PerCharacter
     }
 
+    /// <summary>업데이트: 자동(받아서 바로 교체) / 알려만 주기 / 끄기</summary>
+    public enum UpdateMode { Auto, Notify, Off }
+
     public class AppData
     {
         public int Version { get; set; } = 1;
@@ -53,6 +56,9 @@ namespace GameHomework.Core
 
         /// <summary>처음 실행 안내를 보여 줬는지. null = 이 기능 전부터 쓰던 데이터 (안내 안 함)</summary>
         public bool? WelcomeShown { get; set; }
+
+        /// <summary>새 버전 업데이트 방식 (기본: 자동)</summary>
+        public UpdateMode UpdateMode { get; set; } = UpdateMode.Auto;
     }
 
     public class Game

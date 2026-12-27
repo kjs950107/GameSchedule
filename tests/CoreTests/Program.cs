@@ -799,6 +799,27 @@ namespace CoreTests
             Eq("위젯에는 D-36", 36, ResetCalculator.EventDaysLeft(dev, dg, D(2026, 12, 26, 20)));
             Eq("0일 남음 = 오늘이 마지막 날", new DateTime(2026, 12, 26), ResetCalculator.EventEndFromDaysLeft(dg, D(2026, 12, 26, 20), 0));
 
+            Console.WriteLine("[자동 업데이트]");
+            Eq("태그 읽기 v1.13.0", new Version(1, 13, 0), UpdateCore.ParseVersion("v1.13.0"));
+            Eq("태그 읽기 1.14", new Version(1, 14, 0), UpdateCore.ParseVersion("1.14"));
+            Check("이상한 태그", UpdateCore.ParseVersion("latest") == null);
+            Check("1.14.0 > 1.13.0", UpdateCore.IsNewer(new Version(1, 14, 0), new Version(1, 13, 0)));
+            Check("1.10.0 > 1.9.0 (숫자로 비교)", UpdateCore.IsNewer(new Version(1, 10, 0), new Version(1, 9, 0)));
+            Check("같은 버전은 아님", !UpdateCore.IsNewer(new Version(1, 13, 0), new Version(1, 13, 0, 0)));
+            Check("옛 버전은 아님", !UpdateCore.IsNewer(new Version(1, 12, 0), new Version(1, 13, 0)));
+            var relJson = "{\"tag_name\":\"v1.14.0\",\"html_url\":\"https://github.com/x/releases/tag/v1.14.0\",\"draft\":false,\"prerelease\":false,\"body\":\"note\"," +
+                          "\"assets\":[{\"name\":\"GameHomework.exe\",\"browser_download_url\":\"https://dl/exe\"},{\"name\":\"GameHomework.exe.sha256\",\"browser_download_url\":\"https://dl/sha\"}]}";
+            var rel = UpdateCore.ParseLatest(relJson)!;
+            Check("릴리즈 읽기", rel.Version == new Version(1, 14, 0) && rel.ExeUrl == "https://dl/exe" && rel.HashUrl == "https://dl/sha");
+            Check("새 버전 → 업데이트", UpdateCore.ShouldUpdate(rel, new Version(1, 13, 0)));
+            Check("최신이면 안 함", !UpdateCore.ShouldUpdate(rel, new Version(1, 14, 0)));
+            var noExe = UpdateCore.ParseLatest("{\"tag_name\":\"v1.15.0\",\"assets\":[]}");
+            Check("exe가 아직 안 붙은 릴리즈(빌드 중) → 안 함", noExe != null && !UpdateCore.ShouldUpdate(noExe, new Version(1, 13, 0)));
+            Check("미리보기 릴리즈는 무시", UpdateCore.ParseLatest("{\"tag_name\":\"v2.0.0\",\"prerelease\":true}") == null);
+            Check("JSON 아님", UpdateCore.ParseLatest("<html>") == null);
+            Eq("해시 파일 읽기", new string('a', 64), UpdateCore.ParseSha256(new string('A', 64) + "  GameHomework.exe\r\n"));
+            Check("해시 없음", UpdateCore.ParseSha256("hello") == null);
+
             Console.WriteLine("[처음 실행 안내]");
             Check("새로 설치 → 안내 한 번", DefaultData.Create().WelcomeShown == false);
             var wdir = Path.Combine(Path.GetTempPath(), "gh-welcome-" + Guid.NewGuid());

@@ -46,6 +46,14 @@ namespace GameHomework
         protected override void OnStartup(StartupEventArgs e)
         {
             _mutex = new Mutex(true, "GameHomework_SingleInstance_v1", out bool createdNew);
+            // 자동 업데이트로 다시 켜진 경우: 옛 버전이 완전히 끝날 때까지 기다림
+            int ui = Array.IndexOf(e.Args, "--updated");
+            string? updatedFrom = ui >= 0 && ui + 1 < e.Args.Length ? e.Args[ui + 1] : (ui >= 0 ? "" : null);
+            if (!createdNew && updatedFrom != null)
+            {
+                try { createdNew = _mutex.WaitOne(TimeSpan.FromSeconds(20)); }
+                catch (AbandonedMutexException) { createdNew = true; } // 옛 버전이 그냥 꺼진 경우도 넘겨받음
+            }
             if (!createdNew)
             {
                 MessageBox.Show("게임 숙제 관리가 이미 실행 중입니다.\n작업표시줄 오른쪽 트레이 아이콘을 확인해 주세요.",
@@ -72,6 +80,14 @@ namespace GameHomework
             }
 
             _tray = new TrayIcon();
+
+            // 자동 업데이트: 남은 파일 정리 + 30초 뒤부터 6시간마다 새 버전 확인
+            Updater.Start();
+            if (updatedFrom != null)
+                Dispatcher.BeginInvoke(new Action(() =>
+                    ShowTrayMessage("업데이트 완료", $"v{Version}(으)로 업데이트했어요." +
+                        (string.IsNullOrEmpty(updatedFrom) ? "" : $" (이전 v{updatedFrom})"))),
+                    DispatcherPriority.ApplicationIdle);
 
             // 처음 설치했을 때 한 번만: 사용법 위치 안내
             if (AppState.Data.WelcomeShown == false)
@@ -142,6 +158,12 @@ namespace GameHomework
             {
                 LogError("주기 컨텐츠 창", ex);
             }
+        }
+
+        /// <summary>트레이 아이콘 말풍선 알림 (누르면 onClick)</summary>
+        public static void ShowTrayMessage(string title, string text, Action? onClick = null)
+        {
+            if (Current is App app) app._tray?.ShowBalloon(title, text, onClick);
         }
 
         /// <summary>사용 설명서 (GitHub 문서)</summary>
